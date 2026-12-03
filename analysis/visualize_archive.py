@@ -119,7 +119,11 @@ def visualize_graph(G, score_map, output_dir, name_suffix, split="train", type="
         print("No nodes to visualize.")
         return
 
-    pos = graphviz_layout(G, prog="dot")
+    try:
+        pos = graphviz_layout(G, prog="dot")
+    except (ImportError, FileNotFoundError):
+        # Keep CPU-only runs usable when Graphviz is unavailable on the host.
+        pos = nx.spring_layout(G, seed=42)
 
     nodes = list(G.nodes())
     scores = [score_map.get(node, None) for node in nodes]

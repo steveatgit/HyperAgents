@@ -1,2 +1,7 @@
 outputs/
 outputs_os/
+.venv/
+.env
+__pycache__/
+*.pyc
+domains/paper_review/dataset_filtered_100_*.csv

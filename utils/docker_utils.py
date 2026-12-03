@@ -257,6 +257,18 @@ def build_container(
         }
 
         # Add GPU support
+        from dotenv import dotenv_values
+        model_config = {**dotenv_values(os.path.join(repo_path, ".env")), **os.environ}
+        if model_config.get("HYPERAGENTS_BACKEND") == "codex":
+            run_kwargs["environment"] = {
+                "HYPERAGENTS_BACKEND": "codex",
+                "HYPERAGENTS_MODEL": model_config.get("HYPERAGENTS_MODEL", "gpt-6.1-sol"),
+                "HYPERAGENTS_CODEX_QUEUE": "/tmp/codex_queue",
+            }
+            queue_path = os.path.abspath("outputs/codex_queue")
+            os.makedirs(queue_path, mode=0o700, exist_ok=True)
+            run_kwargs["volumes"][queue_path] = {"bind": "/tmp/codex_queue", "mode": "rw"}
+
         if device_requests:
             if is_podman:
                 # Podman's Python SDK doesn't support device_requests properly

@@ -1,5 +1,6 @@
 import asyncio
 import os
+import subprocess
 
 def tool_info():
     return {
@@ -148,7 +149,21 @@ async def tool_function_call(command):
         return f"Error: {str(e)}"
 
 def tool_function(command):
-    return asyncio.run(tool_function_call(command))
+    # Drain both pipes while the command runs. Reading private asyncio buffers
+    # can deadlock once a command exceeds the stream's high-water mark.
+    try:
+        result = subprocess.run(
+            ["/bin/bash", "-lc", command], capture_output=True, text=True,
+            timeout=120,
+        )
+        output = result.stdout
+        if result.stderr:
+            output += "\nError:\n" + result.stderr
+        if len(output) > 30000:
+            output = output[:15000] + "\n[output clipped]\n" + output[-15000:]
+        return output.strip()
+    except subprocess.TimeoutExpired:
+        return "Error: command exceeded the 120-second timeout"
 
 if __name__ == "__main__":
     # Example usage

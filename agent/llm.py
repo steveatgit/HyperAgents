@@ -43,6 +43,10 @@ def get_response_from_llm(
     if msg_history is None:
         msg_history = []
 
+    if os.getenv("HYPERAGENTS_BACKEND") == "codex":
+        from agent.codex_backend import complete
+        return complete(msg, msg_history)
+
     # Convert text to content, compatible with LITELLM API
     msg_history = [
         {**msg, "content": msg.pop("text")} if "text" in msg else msg

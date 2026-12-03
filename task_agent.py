@@ -16,7 +16,13 @@ class TaskAgent(AgentSystem):
                 - new_msg_history (list): A list of messages representing the message history of the interaction.
         """
         domain = inputs['domain']
+        task_requirement = (
+            'Review the paper and predict its acceptance. The response field must be '
+            'exactly "accept" or "reject", with no review text.'
+            if domain == "paper_review" else ""
+        )
         instruction = f"""You are an agent.
+{task_requirement}
 
 Task input:
 ```
